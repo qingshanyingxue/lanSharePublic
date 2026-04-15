@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LanShare</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        background: #f0f2f5;
+        color: #1a1a1a;
+      }
+      .container {
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 32px 16px;
+      }
+      .title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 4px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      .subtitle {
+        color: #888;
+        font-size: 14px;
+        margin-bottom: 24px;
+      }
+      .card {
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+      .card h2 {
+        font-size: 15px;
+        color: #555;
+        margin-bottom: 12px;
+      }
+      .info-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+      }
+      .info-row a {
+        color: #4f8ef7;
+        text-decoration: none;
+        word-break: break-all;
+      }
+      .info-row a:hover {
+        text-decoration: underline;
+      }
+      .dir-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        margin-top: 10px;
+        color: #666;
+      }
+      .dir-path {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: #333;
+      }
+      .copy-btn {
+        padding: 4px 10px;
+        font-size: 12px;
+        border: 1px solid #d0d0d0;
+        border-radius: 6px;
+        background: white;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .copy-btn:hover {
+        background: #f5f5f5;
+      }
+      .settings-btn {
+        padding: 6px 14px;
+        font-size: 13px;
+        border: 1px solid #d0d0d0;
+        border-radius: 8px;
+        background: white;
+        cursor: pointer;
+        color: #555;
+      }
+      .settings-btn:hover {
+        background: #f5f5f5;
+      }
+      .share-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 20px;
+        background: #4f8ef7;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .share-btn:hover {
+        background: #3a7de0;
+      }
+      .upload-progress-list {
+        margin-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .upload-progress-item {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 8px 12px;
+      }
+      .upload-progress-item .uname {
+        font-size: 13px;
+        color: #333;
+        margin-bottom: 5px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .progress-bar-wrap {
+        height: 6px;
+        background: #e0e0e0;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .progress-bar {
+        height: 100%;
+        background: #4f8ef7;
+        border-radius: 3px;
+        transition: width 0.1s;
+        width: 0%;
+      }
+      .progress-bar.done {
+        background: #52c41a;
+      }
+      .upload-progress-item .ustatus {
+        font-size: 12px;
+        color: #888;
+        margin-top: 3px;
+      }
+      .file-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .file-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      .file-item .name {
+        flex: 1;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .file-item .badge {
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 10px;
+        background: #e6f4ff;
+        color: #1677ff;
+        white-space: nowrap;
+      }
+      .file-item .badge.received {
+        background: #f6ffed;
+        color: #52c41a;
+      }
+      .file-item .badge.peer {
+        background: #fff7e6;
+        color: #fa8c16;
+      }
+      .file-item a {
+        color: #4f8ef7;
+        font-size: 13px;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .file-item a:hover {
+        text-decoration: underline;
+      }
+      .file-item .del {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #bbb;
+        font-size: 16px;
+        padding: 0 4px;
+      }
+      .file-item .del:hover {
+        color: #f5222d;
+      }
+      .empty {
+        color: #bbb;
+        font-size: 14px;
+        text-align: center;
+        padding: 20px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="title-row">
+        <h1>📡 LanShare</h1>
+        <button class="settings-btn" onclick="changeDir()">⚙️ 存储设置</button>
+      </div>
+      <p class="subtitle">局域网文件快传</p>
+
+      <div class="card">
+        <h2>上传入口（局域网其他设备访问此地址发送文件）</h2>
+        <div class="info-row">
+          <a id="upload-url" href="#" target="_blank">加载中...</a>
+          <button class="copy-btn" onclick="copyUploadUrl()">复制</button>
+        </div>
+        <div class="dir-row">
+          <span>存储位置：</span>
+          <span class="dir-path" id="dir-path">—</span>
+          <button class="copy-btn" onclick="changeDir()">修改</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>共享本机文件</h2>
+        <button class="share-btn" onclick="shareFile()">
+          <span>＋</span> 选择文件并生成下载链接
+        </button>
+        <div class="upload-progress-list" id="share-progress-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>文件列表（所有人共享）</h2>
+        <div class="file-list" id="file-list">
+          <div class="empty" id="empty-tip">暂无文件</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const fileList = document.getElementById("file-list");
+      const emptyTip = document.getElementById("empty-tip");
+      const uploadUrlEl = document.getElementById("upload-url");
+      const dirPathEl = document.getElementById("dir-path");
+      let files = [];
+
+      async function init() {
+        const info = await window.api.getServerInfo();
+        uploadUrlEl.textContent = info.uploadUrl;
+        uploadUrlEl.href = info.uploadUrl;
+        if (info.uploadDir) dirPathEl.textContent = info.uploadDir;
+        // 定时从所有节点同步文件列表
+        syncPeerFiles();
+        setInterval(syncPeerFiles, 4000);
+      }
+
+      function copyUploadUrl() {
+        navigator.clipboard.writeText(uploadUrlEl.textContent);
+      }
+
+      async function fetchFilesFromHost(host) {
+        try {
+          const res = await fetch(host + "/files");
+          return await res.json();
+        } catch (e) {
+          return [];
+        }
+      }
+
+      async function syncPeerFiles() {
+        try {
+          const info = await window.api.getServerInfo();
+          const peers = await fetch(info.uploadUrl + "/peers")
+            .then((r) => r.json())
+            .catch(() => []);
+          const peerFilesArr = await Promise.all(
+            peers.map((h) => fetchFilesFromHost(h)),
+          );
+          const peerFiles = peerFilesArr.flat();
+          // 只添加本地没有的（按 token 去重）
+          const existingTokens = new Set(files.map((f) => f.token));
+          peerFiles.forEach((f) => {
+            if (!existingTokens.has(f.token)) {
+              files.push({
+                token: f.token,
+                fileName: f.fileName,
+                downloadUrl: f.host + "/download/" + f.token,
+                type: "peer",
+              });
+              existingTokens.add(f.token);
+            }
+          });
+          // 移除已下线节点的文件
+          const activePeerHosts = new Set(peers);
+          files = files.filter(
+            (f) =>
+              f.type !== "peer" ||
+              activePeerHosts.has(f.downloadUrl.replace(/\/download\/.*$/, "")),
+          );
+          renderList();
+        } catch (e) {}
+      }
+
+      async function changeDir() {
+        const newDir = await window.api.changeUploadDir();
+        if (newDir) dirPathEl.textContent = newDir;
+      }
+
+      const shareProgressList = document.getElementById("share-progress-list");
+
+      async function shareFile() {
+        const results = await window.api.selectAndShareFile();
+        if (!results || !results.length) return;
+        shareProgressList.innerHTML = results
+          .map(
+            (r, i) => `
+          <div class="upload-progress-item">
+            <div class="uname">${r.fileName}</div>
+            <div class="progress-bar-wrap"><div class="progress-bar done" style="width:100%"></div></div>
+            <div class="ustatus">✅ 已共享</div>
+          </div>`,
+          )
+          .join("");
+        results.forEach((r) =>
+          addFileItem(r.token, r.fileName, r.downloadUrl, "shared"),
+        );
+      }
+
+      function addFileItem(token, fileName, downloadUrl, type) {
+        files.push({ token, fileName, downloadUrl, type });
+        renderList();
+      }
+
+      function renderList() {
+        emptyTip.style.display = files.length ? "none" : "block";
+        Array.from(fileList.querySelectorAll(".file-item")).forEach((el) =>
+          el.remove(),
+        );
+        files.forEach((f) => {
+          const item = document.createElement("div");
+          item.className = "file-item";
+          item.innerHTML = `
+            <span class="name" title="${f.fileName}">${f.fileName}</span>
+            <span class="badge ${f.type === "received" ? "received" : f.type === "peer" ? "peer" : ""}">${f.type === "received" ? "收到" : f.type === "peer" ? "其他PC" : "共享"}</span>
+            <a href="${f.downloadUrl}" target="_blank">下载链接</a>
+            <button class="copy-btn" onclick="copyLink('${f.downloadUrl}')">复制</button>
+            <button class="del" title="移除" onclick="removeFile('${f.token}')">✕</button>
+          `;
+          fileList.appendChild(item);
+        });
+      }
+
+      function copyLink(url) {
+        navigator.clipboard.writeText(url);
+      }
+
+      async function removeFile(token) {
+        await window.api.removeSharedFile(token);
+        files = files.filter((f) => f.token !== token);
+        renderList();
+      }
+
+      window.api.onFileReceived((data) => {
+        addFileItem(data.token, data.fileName, data.downloadUrl, "received");
+      });
+
+      window.api.onUploadDirChanged((dir) => {
+        dirPathEl.textContent = dir;
+      });
+
+      init();
+    </script>
+  </body>
+</html>
